@@ -1,0 +1,34 @@
+# 服务器部署用：后端 API + MySQL。
+# 用法：cd docker && cp ../.env.example .env（按需改）&& docker compose up -d --build
+services:
+  api:
+    build:
+      context: ..
+      dockerfile: docker/Dockerfile
+    ports:
+      - "8000:80"
+    environment:
+      APP_DEBUG: "false"
+      DB_DSN: "mysql:host=db;port=3306;dbname=notes;charset=utf8mb4"
+      DB_USER: notes
+      DB_PASSWORD: ${MYSQL_PASSWORD:-notes-pass}
+      CORS_ORIGINS: ${CORS_ORIGINS:-http://localhost:5173}
+      TOKEN_TTL_DAYS: "30"
+    depends_on:
+      - db
+    restart: unless-stopped
+
+  db:
+    image: mysql:8.0
+    volumes:
+      - dbdata:/var/lib/mysql
+    environment:
+      MYSQL_DATABASE: notes
+      MYSQL_USER: notes
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD:-notes-pass}
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:-root-pass}
+    command: --character-set-server=utf8mb4 --collation-server=utf8mb4_general_ci
+    restart: unless-stopped
+
+volumes:
+  dbdata:

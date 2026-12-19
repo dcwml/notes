@@ -1,0 +1,6 @@
+.git
+.gitignore
+runtime/
+tests/
+.phpunit.result.cache
+.dockerignore

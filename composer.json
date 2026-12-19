@@ -1,50 +1,32 @@
 {
-    "name": "topthink/think",
-    "description": "the new thinkphp framework",
+    "name": "dcwml/notes-api",
+    "description": "笔记应用后端 API（Slim 4 + PHP 8.x）",
     "type": "project",
-    "keywords": [
-        "framework",
-        "thinkphp",
-        "ORM"
-    ],
-    "homepage": "https://www.thinkphp.cn/",
     "license": "Apache-2.0",
-    "authors": [
-        {
-            "name": "liu21st",
-            "email": "liu21st@gmail.com"
-        },
-        {
-            "name": "yunwuxin",
-            "email": "448901948@qq.com"
-        }
-    ],
     "require": {
-        "php": ">=7.2.5",
-        "topthink/framework": "^6.1.0",
-        "topthink/think-orm": "^2.0",
-        "topthink/think-filesystem": "^1.0",
-        "topthink/think-migration": "^3.1"
+        "php": ">=8.1",
+        "ext-pdo": "*",
+        "slim/slim": "^4.14",
+        "slim/psr7": "^1.7"
     },
     "require-dev": {
-        "symfony/var-dumper": "^4.2",
-        "topthink/think-trace": "^1.0"
+        "phpunit/phpunit": "^10.5"
     },
     "autoload": {
         "psr-4": {
-            "app\\": "app"
-        },
-        "psr-0": {
-            "": "extend/"
+            "App\\": "src/"
+        }
+    },
+    "autoload-dev": {
+        "psr-4": {
+            "App\\Tests\\": "tests/"
         }
     },
     "config": {
-        "preferred-install": "dist"
+        "sort-packages": true,
+        "allow-plugins": false
     },
     "scripts": {
-        "post-autoload-dump": [
-            "@php think service:discover",
-            "@php think vendor:publish"
-        ]
+        "test": "phpunit"
     }
 }
