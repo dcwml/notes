@@ -12,6 +12,7 @@ RUN sed -ri -e 's!/var/www/html!$ENV{APACHE_DOCUMENT_ROOT}!g' \
 
 COPY . /var/www/html/
 
-RUN chown -R www-data:www-data /var/www/html/runtime
+# runtime/ 被 .dockerignore 排除，需在镜像内创建并授权限流文件写入
+RUN mkdir -p /var/www/html/runtime && chown -R www-data:www-data /var/www/html/runtime
 
 EXPOSE 80
