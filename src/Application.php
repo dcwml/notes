@@ -6,6 +6,7 @@ namespace App;
 
 use App\Action\CategoryAction;
 use App\Action\NoteAction;
+use App\Action\OtpAction;
 use App\Action\UserAction;
 use App\Http\Responder;
 use App\Middleware\AuthMiddleware;
@@ -13,8 +14,10 @@ use App\Middleware\CorsMiddleware;
 use App\Middleware\RateLimitMiddleware;
 use App\Repository\CategoryRepository;
 use App\Repository\NoteRepository;
+use App\Repository\OtpRepository;
 use App\Repository\TokenRepository;
 use App\Repository\UserRepository;
+use App\Security\Crypto;
 use App\Security\RateLimiter;
 use App\Service\AuthService;
 use Psr\Http\Message\ResponseInterface;
@@ -45,11 +48,13 @@ final class Application
         $tokens = new TokenRepository($pdo);
         $notes = new NoteRepository($pdo);
         $categories = new CategoryRepository($pdo);
+        $otps = new OtpRepository($pdo);
         $auth = new AuthService($users, $tokens, $config['auth']['token_ttl_days']);
 
         $userAction = new UserAction($auth, $users);
         $noteAction = new NoteAction($notes, $categories);
         $categoryAction = new CategoryAction($categories);
+        $otpAction = new OtpAction($otps, Crypto::fromBase64($config['app']['app_key']));
 
         $limiter = new RateLimiter($config['runtime_path'] . '/ratelimit');
         $authMiddleware = new AuthMiddleware($auth, $users);
@@ -83,6 +88,14 @@ final class Application
         $app->post('/category/create', [$categoryAction, 'create'])->add($authMiddleware);
         $app->post('/category/rename', [$categoryAction, 'rename'])->add($authMiddleware);
         $app->post('/category/move', [$categoryAction, 'move'])->add($authMiddleware);
+
+        // 验证器（TOTP）
+        $app->get('/otp/list', [$otpAction, 'list'])->add($authMiddleware);
+        $app->post('/otp/create', [$otpAction, 'create'])->add($authMiddleware);
+        $app->post('/otp/update', [$otpAction, 'update'])->add($authMiddleware);
+        $app->post('/otp/delete', [$otpAction, 'delete'])->add($authMiddleware);
+        $app->post('/otp/preview', [$otpAction, 'preview'])->add($authMiddleware);
+        $app->get('/otp/secret', [$otpAction, 'secret'])->add($authMiddleware);
 
         return $app;
     }

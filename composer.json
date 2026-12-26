@@ -6,6 +6,7 @@
     "require": {
         "php": ">=8.1",
         "ext-pdo": "*",
+        "ext-sodium": "*",
         "slim/slim": "^4.14",
         "slim/psr7": "^1.7"
     },

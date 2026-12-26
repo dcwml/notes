@@ -69,6 +69,27 @@ final class ValidatorTest extends TestCase
         $this->assertFalse($bad->validate());
     }
 
+    public function testIn(): void
+    {
+        $ok = Validator::make(['a' => 6])->field('a', '位数')->int()->in([6, 8]);
+        $this->assertTrue($ok->validate());
+
+        // JSON 数字可能被发成整数字符串，应放行
+        $ok = Validator::make(['a' => '8'])->field('a', '位数')->int()->in([6, 8]);
+        $this->assertTrue($ok->validate());
+
+        $ok = Validator::make(['a' => 'SHA256'])->field('a', '算法')->in(['SHA1', 'SHA256', 'SHA512']);
+        $this->assertTrue($ok->validate());
+
+        $bad = Validator::make(['a' => 7])->field('a', '位数')->int()->in([6, 8]);
+        $this->assertFalse($bad->validate());
+        $this->assertSame('位数的值不合法', $bad->firstError());
+
+        // 字符串候选集区分大小写
+        $bad = Validator::make(['a' => 'sha1'])->field('a', '算法')->in(['SHA1', 'SHA256']);
+        $this->assertFalse($bad->validate());
+    }
+
     public function testOnlyFirstErrorPerField(): void
     {
         $v = Validator::make(['a' => ''])

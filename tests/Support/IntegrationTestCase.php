@@ -35,7 +35,7 @@ abstract class IntegrationTestCase extends TestCase
             PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION,
             PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC,
         ]);
-        foreach (['user', 'note', 'category', 'user_token'] as $table) {
+        foreach (['user', 'note', 'category', 'user_token', 'otp_account'] as $table) {
             $this->pdo->exec("DROP TABLE IF EXISTS `{$table}`");
         }
         $this->pdo->exec((string) file_get_contents(dirname(__DIR__, 2) . '/database/schema.sql'));
@@ -58,6 +58,7 @@ abstract class IntegrationTestCase extends TestCase
     {
         return [
             'db' => ['dsn' => "mysql:host={$host};port={$port};dbname={$name};charset=utf8mb4", 'user' => $user, 'password' => $pass],
+            'app' => ['app_key' => base64_encode(random_bytes(32))],
             'cors' => ['origins' => ['http://localhost:5173']],
             'auth' => ['token_ttl_days' => 30],
             'rate_limit' => [

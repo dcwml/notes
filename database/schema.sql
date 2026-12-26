@@ -55,3 +55,19 @@ CREATE TABLE IF NOT EXISTS `user_token` (
   UNIQUE KEY `uk_token_hash` (`token_hash`),
   KEY `idx_user_id` (`user_id`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci COMMENT='登录 token（Bearer）';
+
+CREATE TABLE IF NOT EXISTS `otp_account` (
+  `id` int unsigned NOT NULL AUTO_INCREMENT,
+  `user_id` int unsigned NOT NULL COMMENT '用户ID',
+  `issuer` varchar(120) COLLATE utf8mb4_general_ci NOT NULL DEFAULT '' COMMENT '供应商，如 GitHub',
+  `account` varchar(120) COLLATE utf8mb4_general_ci NOT NULL DEFAULT '' COMMENT '账号（邮箱/用户名）',
+  `secret` varbinary(512) NOT NULL COMMENT 'Base32 密钥经 Crypto(sodium) 加密后落库，明文不落库',
+  `digits` int NOT NULL DEFAULT '6' COMMENT '验证码位数：6 或 8',
+  `period` int NOT NULL DEFAULT '30' COMMENT '时间步长秒数（15-120）',
+  `algorithm` varchar(16) COLLATE utf8mb4_general_ci NOT NULL DEFAULT 'SHA1' COMMENT 'SHA1/SHA256/SHA512',
+  `status` int NOT NULL DEFAULT '0' COMMENT '0 正常，1 已删除',
+  `create_time` datetime DEFAULT NULL,
+  `update_time` datetime DEFAULT NULL,
+  PRIMARY KEY (`id`),
+  KEY `idx_user_status` (`user_id`, `status`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci COMMENT='TOTP 验证器条目';

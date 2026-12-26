@@ -11,6 +11,8 @@ return [
     'app' => [
         'debug' => Env::getBool('APP_DEBUG', false),
         'timezone' => Env::get('APP_TIMEZONE', 'Asia/Shanghai'),
+        // TOTP 密钥等敏感数据的加密密钥（base64 的 32 字节），见 .env.example
+        'app_key' => Env::get('APP_KEY', ''),
     ],
 
     'db' => [

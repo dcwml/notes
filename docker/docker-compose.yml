@@ -9,6 +9,7 @@ services:
       - "8000:80"
     environment:
       APP_DEBUG: "false"
+      APP_KEY: ${APP_KEY:-}
       DB_DSN: "mysql:host=db;port=3306;dbname=notes;charset=utf8mb4"
       DB_USER: notes
       DB_PASSWORD: ${MYSQL_PASSWORD:-notes-pass}

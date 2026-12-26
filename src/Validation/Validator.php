@@ -80,6 +80,16 @@ final class Validator
         return $this->add('between', [$min, $max]);
     }
 
+    /**
+     * 值必须在候选集内（严格比较；整数字符串会先转 int 再比对）
+     *
+     * @param array<int, int|string> $allowed
+     */
+    public function in(array $allowed): self
+    {
+        return $this->add('in', [$allowed]);
+    }
+
     public function validate(): bool
     {
         $this->errors = [];
@@ -177,6 +187,17 @@ final class Validator
                     $num = (int) $value;
                     if ($num < $args[0] || $num > $args[1]) {
                         return $label . '必须在 ' . $args[0] . ' 到 ' . $args[1] . ' 之间';
+                    }
+                }
+                return null;
+            case 'in':
+                if ($value !== null && $value !== '' && !in_array($value, $args[0], true)) {
+                    // JSON 里数字可能被发成整数字符串（"6"），转 int 后再比对一次
+                    $normalized = is_string($value) && preg_match('/^-?\d+$/', $value) === 1
+                        ? (int) $value
+                        : $value;
+                    if (!in_array($normalized, $args[0], true)) {
+                        return $label . '的值不合法';
                     }
                 }
                 return null;
